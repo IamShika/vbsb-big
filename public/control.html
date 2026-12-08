@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoreboard control</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light dark; --bg: #f4f4f6; --card: #fff; --ink: #15151a; --line: #d4d4dc; --accent: #262840; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #15151a; --card: #222229; --ink: #f2f2f5; --line: #3a3a44; --accent: #ffee3a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif; }
+  main { max-width: 900px; margin: auto; display: grid; gap: 16px; }
+  h2 { margin: 0 0 8px; font-size: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
+  .teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  label { display: grid; gap: 4px; font-size: 13px; opacity: .85; }
+  input { font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; min-width: 0; }
+  input[type=color] { padding: 2px; height: 40px; width: 100%; }
+  button { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:active { transform: scale(.97); }
+  .primary { background: var(--accent); color: var(--bg); border-color: transparent; font-weight: 700; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .row span { min-width: 56px; }
+  .row b { min-width: 3ch; text-align: center; font: 900 32px "Prompt", sans-serif; }
+  .grow { flex: 1; }
+  #clock { font: 900 28px "Prompt", sans-serif; min-width: 6ch; }
+  #dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #c33; }
+  #dot.on { background: #2b8; }
+  #msg { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; padding: 8px 14px; border-radius: 8px; background: #c33; color: #fff; }
+  #msg:empty { display: none; }
+
+  /* Big screen mode: two halves, one per team, tap anywhere on a half for +1 */
+  #big { position: fixed; inset: 0; z-index: 20; display: flex; }
+  #big[hidden] { display: none; }
+  .half { flex: 1 1 0; min-width: 0; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; font-family: "Prompt", system-ui, sans-serif; font-weight: 900; }
+  .half:active { filter: brightness(1.12); }
+  .bn { font-size: min(6vw, 8vh); line-height: 1.1; max-width: 90%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bs { font-size: min(30vh, 17vw); line-height: 1.1; }
+  .bm { position: absolute; left: 12px; bottom: 12px; padding: 14px 20px; background: rgba(0,0,0,.35); color: #fff; border: 0; font-size: 20px; }
+  #bigx { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 21; background: rgba(0,0,0,.55); color: #fff; border: 0; }
+  @media (orientation: portrait) {
+    #big { flex-direction: column; }
+    .bs { font-size: min(24vw, 22vh); }
+    .bn { font-size: min(9vw, 5vh); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="row">
+      <label class="grow">Admin key<input id="key" type="password" autocomplete="off" placeholder="paste once, saved in this browser"></label>
+      <span id="dot" title="connection"></span>
+    </div>
+    <button id="bigbtn" class="primary">Big screen mode</button>
+  </div>
+
+  <div class="card">
+    <h2>Board</h2>
+    <div class="row">
+      <label class="grow">Title<input data-g="title" id="title" maxlength="100"></label>
+      <label>Title color<input data-g="titleColor" id="titleColor" type="color"></label>
+    </div>
+    <div class="row">
+      <span id="clock">00:00:00</span>
+      <button data-timer="start">Start</button>
+      <button data-timer="pause">Pause</button>
+      <button data-timer="reset">Reset timer</button>
+      <span class="grow"></span>
+      <button id="resetall">Reset everything</button>
+    </div>
+  </div>
+
+  <div id="teams" class="teams"></div>
+</main>
+
+<div id="big" hidden>
+  <button id="bigx">Exit</button>
+  <div class="half" data-t="0"><div class="bn"></div><div class="bs">0</div><button class="bm" data-t="0" data-f="score" data-d="-1">−1</button></div>
+  <div class="half" data-t="1"><div class="bn"></div><div class="bs">0</div><button class="bm" data-t="1" data-f="score" data-d="-1">−1</button></div>
+</div>
+<div id="msg"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const keyEl = $("#key");
+try { keyEl.value = localStorage.getItem("sbkey") || ""; } catch {}
+keyEl.onchange = () => { try { localStorage.setItem("sbkey", keyEl.value); } catch {} };
+
+$("#teams").innerHTML = [0, 1].map((i) => `<section class="card">
+  <h2>Team ${"AB"[i]}</h2>
+  <label>Name<input data-t="${i}" data-f="name" maxlength="60"></label>
+  <label>Subtitle<input data-t="${i}" data-f="subtitle" maxlength="60"></label>
+  <label>Icon (image link or emoji)<input data-t="${i}" data-f="icon" maxlength="500"></label>
+  <label>Card color<input type="color" data-t="${i}" data-f="color"></label>
+  <div class="row"><span>Score</span><button data-t="${i}" data-f="score" data-d="-1">−1</button><b id="score${i}">0</b><button class="primary" data-t="${i}" data-f="score" data-d="1">+1</button></div>
+  <div class="row"><span>Sets</span><button data-t="${i}" data-f="sets" data-d="-1">−1</button><b id="sets${i}">0</b><button class="primary" data-t="${i}" data-f="sets" data-d="1">+1</button></div>
+</section>`).join("");
+
+async function send(p) {
+  try {
+    const r = await fetch("/api/state", {
+      method: "POST",
+      headers: { "x-key": keyEl.value, "content-type": "application/json" },
+      body: JSON.stringify(p),
+    });
+    msg(r.ok ? "" : r.status === 401 ? "Wrong admin key" : "Error " + r.status);
+  } catch { msg("Can't reach the server"); }
+}
+let msgTimer;
+function msg(t) { $("#msg").textContent = t; clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => msg(""), 4000); }
+
+// Text/color fields send when you finish editing (Enter or click away).
+document.addEventListener("change", (e) => {
+  const d = e.target.dataset;
+  if (d.f && d.t !== undefined && !d.d) send({ teams: { [d.t]: { [d.f]: e.target.value } } });
+  else if (d.g) send({ [d.g]: e.target.value });
+});
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-d]");
+  if (b) { send({ teams: { [b.dataset.t]: { [b.dataset.f + "Add"]: +b.dataset.d } } }); return; }
+  const half = e.target.closest(".half");
+  if (half) { navigator.vibrate?.(20); send({ teams: { [half.dataset.t]: { scoreAdd: 1 } } }); return; }
+  const t = e.target.closest("[data-timer]");
+  if (t) send({ timer: t.dataset.timer });
+});
+
+$("#resetall").onclick = () => {
+  if (!confirm("Set all scores and sets to 0 and reset the timer?")) return;
+  send({ teams: { 0: { score: 0, sets: 0 }, 1: { score: 0, sets: 0 } }, timer: "reset" });
+};
+
+// Big screen mode
+const attempt = (f) => { try { Promise.resolve(f()).catch(() => {}); } catch {} };
+$("#bigbtn").onclick = () => {
+  $("#big").hidden = false;
+  attempt(() => document.documentElement.requestFullscreen?.());
+  attempt(() => navigator.wakeLock?.request("screen")); // keep the phone awake while scoring
+};
+$("#bigx").onclick = (e) => {
+  e.stopPropagation();
+  $("#big").hidden = true;
+  if (document.fullscreenElement) attempt(() => document.exitFullscreen());
+};
+
+function ink(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150 ? "#111" : "#f7f7f7";
+}
+// Don't overwrite a field while someone is typing in it.
+const setVal = (el, v) => { if (document.activeElement !== el) el.value = v; };
+
+let S = null, offset = 0;
+function render(s) {
+  S = s;
+  offset = s.now - Date.now();
+  setVal($("#title"), s.title);
+  setVal($("#titleColor"), s.titleColor);
+  s.teams.forEach((t, i) => {
+    for (const f of ["name", "subtitle", "icon", "color"]) setVal($(`[data-t="${i}"][data-f="${f}"]`), t[f]);
+    $("#score" + i).textContent = t.score;
+    $("#sets" + i).textContent = t.sets;
+    const h = $(`.half[data-t="${i}"]`);
+    h.style.background = t.color;
+    h.style.color = ink(t.color);
+    h.querySelector(".bn").textContent = t.name;
+    h.querySelector(".bs").textContent = t.score;
+  });
+  tick();
+}
+
+function tick() {
+  if (!S) return;
+  const t = S.timer;
+  const sec = Math.floor(Math.max(0, t.elapsed + (t.startedAt === null ? 0 : Date.now() + offset - t.startedAt)) / 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  $("#clock").textContent = `${p(Math.floor(sec / 3600))}:${p(Math.floor(sec / 60) % 60)}:${p(sec % 60)}`;
+}
+setInterval(tick, 250);
+
+function connect() {
+  const ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/ws");
+  ws.onopen = () => $("#dot").classList.add("on");
+  ws.onmessage = (e) => { if (e.data !== "pong") render(JSON.parse(e.data)); };
+  const ping = setInterval(() => ws.readyState === 1 && ws.send("ping"), 30000);
+  ws.onclose = () => { clearInterval(ping); $("#dot").classList.remove("on"); setTimeout(connect, 1000); };
+}
+connect();
+</script>
+</body>
+</html>
