@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scoreboard overlay</title>
+<link rel="stylesheet" href="/fonts/prompt.css">
+<style>
+  :root { --apron: #10192e; --line: #f4f2ea; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent;
+    font-family: "Prompt", sans-serif; font-weight: 900; }
+
+  #board { position: absolute; left: 168px; top: 84px; width: 628px; }
+
+  /* .roll = a text slot. Old text slides up and out, new text slides up in. */
+  .roll { display: grid; grid-template-columns: minmax(0, max-content); }
+  /* Clip only while sliding, or when the text is too wide. Otherwise the long shadow would be cut off. */
+  .roll.clip { overflow: hidden; }
+  .roll > span { grid-area: 1 / 1; width: max-content; white-space: nowrap; }
+
+  /* Text too wide for its slot: slide left to show the rest, then back. */
+  @keyframes marq {
+    0%, 12% { transform: none; }
+    45%, 60% { transform: translateX(calc(var(--shift) * -1)); }
+    93%, 100% { transform: none; }
+  }
+
+  /* Title painted on a plate of the apron, the free zone around the court. */
+  #plate { display: inline-block; max-width: 628px; box-sizing: border-box; padding: 0 20px 0 16px;
+    background: var(--tc, var(--apron)); color: var(--tink, var(--line)); transition: background-color .6s; }
+  #title { height: 94px; font-size: 92px; letter-spacing: -2px; line-height: 104px; }
+
+  /* Boundary line: the white strip that holds the clock and the combined total. */
+  #bar { width: 605px; height: 77px; margin: 0 0 3px; padding: 0 18px; box-sizing: border-box;
+    display: flex; align-items: center; background: var(--line); color: var(--apron);
+    font-size: 46px; line-height: 77px; }
+  #time { display: flex; }
+  #time > .roll { width: .72em; justify-content: center; grid-template-columns: max-content; }
+  #time > .roll.colon { width: .34em; }
+  #rule { width: 8px; height: 38px; margin: 0 20px; background: var(--apron); }
+  #total { min-width: 0; }
+
+  .card { position: relative; height: 338px; overflow: hidden; background: var(--c); color: var(--ink);
+    transition: background-color .6s; isolation: isolate; }
+  /* Soft overhead light on a matte painted floor. */
+  .card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(120% 90% at 18% 0%, rgba(255,255,255,.16), transparent 60%); }
+
+  /* Court lines. The attack line casts the long shadow; the center line (4px on each card) lies flat at the seam. */
+  .court { position: absolute; left: 0; right: 0; top: 306px; height: 8px; background: var(--line); box-shadow: var(--ls); }
+  .seam { position: absolute; left: 0; right: 0; height: 4px; background: var(--line); }
+  .card0 .seam { bottom: 0; }
+  .card1 .seam { top: 0; }
+  /* Same lines again above the lettering: "lighten" keeps them white on the floor and darkens them inside a shadow. */
+  .over { background: rgb(134, 133, 129); box-shadow: none; mix-blend-mode: lighten; z-index: 1; pointer-events: none; }
+
+  /* Ball mark: an impact ring and a lift of light when a point lands. */
+  .lift { position: absolute; inset: 0; background: var(--line); opacity: 0; pointer-events: none; }
+  .mark { z-index: 2; position: absolute; left: 0; top: 0; width: 150px; height: 150px; margin: -75px 0 0 -75px;
+    border: 12px solid var(--line); border-radius: 50%; box-sizing: border-box; opacity: 0; pointer-events: none; }
+
+  .name, .sub, .icon, .setlbl, .score { text-shadow: var(--ls); }
+
+  .head { position: absolute; left: 16px; right: 10px; top: 0; display: flex; align-items: center;
+    font-size: 92px; letter-spacing: -4px; line-height: 1.1; }
+  .name { min-width: 0; flex: 0 1 auto; }
+  .icon { flex: none; margin-left: 14px; font-size: 70px; letter-spacing: 0; }
+  .icon img { display: block; height: 72px; }
+  .sub { position: absolute; left: 16px; top: 74px; max-width: 340px; font-size: 42px; line-height: 1.25; }
+  .setrow { position: absolute; right: 16px; top: 92px; height: 80px; display: flex; align-items: center; gap: 22px; }
+  .setlbl { font-size: 82px; line-height: 1; letter-spacing: -2px; }
+  /* Scorer's flip card, extruded like the lettering. */
+  .setbox { width: 82px; height: 80px; justify-content: center; align-content: center; grid-template-columns: max-content;
+    overflow: hidden; background: var(--line); color: var(--apron); font-size: 52px; line-height: 80px; box-shadow: var(--ls); }
+  .score { position: absolute; right: 18px; top: 174px; justify-content: end; font-size: 126px; letter-spacing: -3px; line-height: 1.25; }
+</style>
+</head>
+<body>
+<div id="board">
+  <div id="plate"><div id="title" class="roll"></div></div>
+  <div id="bar"><span id="time"></span><span id="rule"></span><span id="total" class="roll"></span></div>
+</div>
+
+<script>
+const $ = (el, sel) => el.querySelector(sel);
+const board = document.getElementById("board");
+const q = new URLSearchParams(location.search);
+if (q.get("bg")) document.body.style.background = q.get("bg"); // ?bg=green for testing in a normal browser
+
+// Build the two team cards.
+const cardHtml = `<div class="lift"></div><div class="court"></div><div class="seam"></div>
+  <div class="head"><div class="roll name"></div><div class="roll icon"></div></div>
+  <div class="roll sub"></div>
+  <div class="setrow"><span class="setlbl">set</span><div class="roll setbox"></div></div>
+  <div class="roll score"></div>
+  <div class="court over"></div><div class="seam over"></div><div class="mark"></div>`;
+const cards = [0, 1].map((i) => {
+  const c = document.createElement("div");
+  c.className = "card card" + i; // #plate is also a div, so :first-of-type would miss card 0
+  c.innerHTML = cardHtml;
+  board.append(c);
+  return c;
+});
+const timeSlots = Array.from({ length: 8 }, (_, i) => {
+  const s = document.createElement("span");
+  s.className = i === 2 || i === 5 ? "roll colon" : "roll";
+  document.getElementById("time").append(s);
+  return s;
+});
+
+// Marquee: if the text is wider than its slot, scroll it left and back.
+function fit(n) {
+  const box = n.parentElement;
+  const over = n.offsetWidth - box.clientWidth;
+  box.dataset.over = over > 1 ? "1" : "";
+  box.classList.toggle("clip", over > 1);
+  if (over > 1) {
+    n.style.setProperty("--shift", over + "px");
+    n.style.animation = `marq ${4 + over / 40}s ease-in-out infinite`;
+  } else n.style.animation = "";
+}
+
+// Put new content in a slot. `key` decides whether anything changed.
+function roll(el, key, build) {
+  if (el.dataset.k === key) return;
+  const had = el.dataset.k !== undefined;
+  el.dataset.k = key;
+  const old = [...el.children];
+  const n = document.createElement("span");
+  build(n);
+  el.append(n);
+  fit(n);
+  if (!had) return; // first draw: no animation
+  el.classList.add("clip");
+  const opt = { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" };
+  n.animate([{ transform: "translateY(100%)" }, { transform: "none" }], opt);
+  for (const o of old) {
+    o.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { ...opt, fill: "forwards" }).onfinish = () => {
+      o.remove();
+      el.classList.toggle("clip", !!el.dataset.over);
+    };
+  }
+}
+const text = (s) => (n) => { n.textContent = s; };
+const icon = (s) => (n) => {
+  if (/^https?:\/\//.test(s)) { const i = new Image(); i.onload = refit; i.src = s; n.append(i); }
+  else n.textContent = s;
+};
+const refit = () => document.querySelectorAll(".roll > span").forEach(fit);
+document.fonts.ready.then(refit);
+
+// White or black text, whichever reads better on the card color.
+function ink(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const y = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
+  return y > 200 ? "#10192e" : "#f4f2ea";
+}
+// Flat text with no shadow: pick whichever of navy or white has more contrast (WCAG).
+function flatInk(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  const L = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return (L + 0.05) / 0.060 > 0.937 / (L + 0.05) ? "#10192e" : "#f4f2ea"; // 0.060 and 0.937: navy and white luminance + 0.05
+}
+// Shadow color: the card color, darkened.
+function shade(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgb(${[n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * 0.55))})`;
+}
+// Long shadow: 320 copies, each nudged 1.8px right and 0.87px down (about 26 degrees).
+// Text uses it as text-shadow; the court lines and the flip card use it as box-shadow.
+const steps = Array.from({ length: 320 }, (_, i) => `${((i + 1) * 1.8).toFixed(1)}px ${((i + 1) * 0.87).toFixed(1)}px 0 var(--sh)`);
+const LS = steps.join(",");
+
+let S = null, prev = null, offset = 0;
+
+function apply(s) {
+  offset = s.now - Date.now();
+  board.style.setProperty("--tc", s.titleColor);
+  board.style.setProperty("--tink", ink(s.titleColor));
+  roll($(board, "#title"), s.title, text(s.title));
+  const total = String(s.teams[0].score + s.teams[1].score);
+  roll(document.getElementById("total"), total, text(total));
+  s.teams.forEach((t, i) => {
+    const c = cards[i];
+    c.style.setProperty("--c", t.color);
+    const sh = s.shadow !== false; // boards saved before this option existed keep the shadow
+    c.style.setProperty("--ink", sh ? ink(t.color) : flatInk(t.color));
+    c.style.setProperty("--sh", shade(t.color));
+    c.style.setProperty("--ls", sh ? LS : "none"); // must live on the same element as --sh
+    roll($(c, ".name"), t.name, text(t.name));
+    roll($(c, ".sub"), t.subtitle, text(t.subtitle));
+    roll($(c, ".icon"), t.icon, icon(t.icon));
+    roll($(c, ".setbox"), String(t.sets), text(String(t.sets)));
+    roll($(c, ".score"), String(t.score), text(String(t.score)));
+    if (prev && t.score > prev.teams[i].score) {
+      // Centre the ball mark on the new score, wherever its digits sit.
+      const cr = c.getBoundingClientRect(), sr = $(c, ".score").getBoundingClientRect(); // the slot, not the sliding digits
+      const mark = $(c, ".mark");
+      mark.style.left = sr.left - cr.left + sr.width / 2 + "px";
+      mark.style.top = sr.top - cr.top + sr.height / 2 + "px";
+      const ease = "cubic-bezier(.2,.7,.3,1)";
+      mark.animate([
+        { transform: "scale(.3)", opacity: 1, borderWidth: "26px" },
+        { transform: "scale(2)", opacity: .75, borderWidth: "12px", offset: .4 },
+        { transform: "scale(3.2)", opacity: 0, borderWidth: "3px" },
+      ], { duration: 1100, easing: ease });
+      $(c, ".lift").animate([{ opacity: .38 }, { opacity: .28, offset: .3 }, { opacity: 0 }], { duration: 900, easing: "ease-out" });
+    }
+  });
+  S = prev = s;
+  tick();
+}
+
+function tick() {
+  if (!S) return;
+  const t = S.timer;
+  const ms = Math.max(0, t.elapsed + (t.startedAt === null ? 0 : Date.now() + offset - t.startedAt));
+  const sec = Math.floor(ms / 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  const str = `${p(Math.floor(sec / 3600))}:${p(Math.floor(sec / 60) % 60)}:${p(sec % 60)}`;
+  [...str].forEach((ch, i) => roll(timeSlots[i], ch, text(ch)));
+}
+setInterval(tick, 200);
+
+function connect() {
+  const ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/ws");
+  ws.onmessage = (e) => { if (e.data !== "pong") apply(JSON.parse(e.data)); };
+  const ping = setInterval(() => ws.readyState === 1 && ws.send("ping"), 30000);
+  ws.onclose = () => { clearInterval(ping); setTimeout(connect, 1000); };
+}
+connect();
+</script>
+</body>
+</html>

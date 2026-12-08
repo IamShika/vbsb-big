@@ -1,0 +1,18 @@
+{
+  "name": "scoreboard",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+
+  // Files in ./public (overlay.html, control.html) are served as plain web pages.
+  // Only requests starting with /api/ run our code.
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // The Durable Object is a tiny "memory box" that remembers the scores.
+  "durable_objects": {
+    "bindings": [{ "name": "SCOREBOARD", "class_name": "Scoreboard" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Scoreboard"] }]
+}

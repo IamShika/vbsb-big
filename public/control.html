@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10192e">
+<title>Scoreboard control</title>
+<link rel="stylesheet" href="/fonts/prompt.css">
+<style>
+  :root { color-scheme: dark; --apron: #10192e; --apron2: #17233f; --line: #f4f2ea; --dim: #bfcae3; --bad: #ff5a5f;
+    --black: "Prompt", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  ::selection { background: var(--line); color: var(--apron); }
+  html { scrollbar-color: #3a4766 var(--apron); }
+  body { margin: 0; padding: 20px 16px 40px; background: var(--apron); color: var(--line);
+    font: 500 16px/1.4 var(--black); -webkit-tap-highlight-color: transparent; }
+  main { max-width: 920px; margin: auto; display: grid; gap: 28px; }
+  h1, h2 { margin: 0; font-weight: 900; letter-spacing: -.01em; line-height: 1.05; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 26px; }
+  :focus-visible { outline: 3px solid var(--line); outline-offset: 3px; }
+
+  /* Panels are zones of the court, separated by painted lines rather than boxes. */
+  .zone { display: grid; gap: 14px; padding-top: 20px; border-top: 4px solid var(--line); }
+  .intro { display: grid; gap: 14px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .status { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dim); }
+  #dot { flex: none; width: 12px; height: 12px; background: var(--bad); }
+  #dot.on { background: #5fd38d; }
+
+  label { display: grid; gap: 6px; font-size: 14px; color: var(--dim); }
+  input { font: 500 18px/1.2 var(--black); color: var(--line); background: var(--apron2); border: 0;
+    border-bottom: 3px solid #3a4766; border-radius: 0; padding: 12px 12px 10px; min-width: 0; caret-color: var(--line); }
+  input:focus { outline: 0; border-bottom-color: var(--line); }
+  input::placeholder { color: #93a3c7; }
+  input[type=color] { padding: 0; height: 48px; width: 100%; cursor: pointer; border: 3px solid #3a4766; }
+  input[type=color]:focus { border-color: var(--line); }
+  input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type=color]::-webkit-color-swatch { border: 0; border-radius: 0; }
+  input[type=color]::-moz-color-swatch { border: 0; border-radius: 0; }
+
+  button { font: 900 18px/1 var(--black); color: var(--line); background: transparent; border: 3px solid var(--line);
+    border-radius: 0; min-height: 52px; padding: 0 18px; cursor: pointer; touch-action: manipulation; }
+  button:hover { background: rgba(244, 242, 234, .1); }
+  button:active { transform: translateY(2px); }
+  .big { width: 100%; min-height: 64px; font-size: 22px; background: var(--line); color: var(--apron); }
+  .big:hover { background: #fff; }
+
+  .row { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+  .grow { flex: 1 1 200px; }
+  .toggle { justify-self: start; display: flex; align-items: center; gap: 12px; }
+  .toggle::before { content: ""; width: 18px; height: 18px; border: 3px solid currentColor; }
+  .toggle[aria-pressed="true"]::before { background: currentColor; }
+  .clockrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  #clock { grid-column: 1 / -1; font: 900 48px/1 var(--black); font-variant-numeric: tabular-nums; }
+  .clockrow .reset { grid-column: 1 / -1; border-color: var(--bad); color: var(--bad); margin-top: 6px; }
+
+  .teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 28px; }
+  /* Each team section opens with a strip of its own floor. */
+  .team { display: grid; gap: 14px; }
+  .floor { background: var(--c); color: var(--ink); padding: 14px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .floor h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .counter { display: grid; grid-template-columns: 64px 1fr 96px; align-items: center; gap: 10px; }
+  .counter b { text-align: center; font: 900 48px/1 var(--black); font-variant-numeric: tabular-nums; }
+  .counter .name { grid-column: 1 / -1; font-size: 14px; color: var(--dim); }
+  .counter .plus { background: var(--c); color: var(--ink); border-color: var(--c); font-size: 24px; min-height: 64px; }
+  .counter .minus { min-height: 64px; padding: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  #msg { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; padding: 12px 18px;
+    background: var(--bad); color: #fff; font-weight: 900; }
+  #msg:empty { display: none; }
+
+  /* Big screen: the court seen from above, one half per team, center line between them. */
+  #big { position: fixed; inset: 0; z-index: 20; display: flex; background: var(--line); gap: 12px; }
+  #big[hidden] { display: none; }
+  .half { flex: 1 1 0; min-width: 0; min-height: 0; position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2vh; background: var(--c); color: var(--ink);
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; overflow: hidden; }
+  .half::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 30% 0%, rgba(255,255,255,.16), transparent 60%); }
+  .half.hit { animation: hit .5s cubic-bezier(.16,1,.3,1); }
+  @keyframes hit { from { filter: brightness(1.35); } to { filter: none; } }
+  .bn { position: relative; text-shadow: var(--ls); font: 900 min(5.5vw, 7vh)/1.1 var(--black); max-width: 88%; text-align: center;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bs { position: relative; font: 900 min(30vh, 17vw)/1 var(--black); letter-spacing: 0; font-variant-numeric: tabular-nums;
+    text-shadow: var(--ls); }
+  .bm { position: absolute; left: 16px; bottom: 16px; min-width: 72px; min-height: 64px; font-size: 22px;
+    border-color: var(--flat); color: var(--flat); }
+  .bm:hover { background: rgba(0,0,0,.12); }
+  #bigx { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 21;
+    background: var(--apron); border-color: var(--apron); min-height: 44px; }
+  @media (orientation: portrait) {
+    #big { flex-direction: column; }
+    .bs { font-size: min(24vw, 22vh); }
+    .bn { font-size: min(8vw, 4.5vh); }
+  }
+  @media (prefers-reduced-motion: reduce) { .half.hit { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="intro">
+    <div class="top">
+      <h1>Scoreboard</h1>
+      <span class="status"><span id="dot"></span><span id="conn">Connecting</span></span>
+    </div>
+    <label>Admin key<input id="key" type="password" autocomplete="off" placeholder="Paste once, this browser remembers it"></label>
+    <button id="bigbtn" class="big">Open big screen</button>
+  </section>
+
+  <section class="zone">
+    <h2>Match</h2>
+    <div class="row">
+      <label class="grow">Title<input data-g="title" id="title" maxlength="100"></label>
+      <label style="width: 110px">Plate color<input data-g="titleColor" id="titleColor" type="color"></label>
+    </div>
+    <button id="shadowbtn" class="toggle" aria-pressed="true">Long shadow</button>
+    <div class="clockrow">
+      <span id="clock">00:00:00</span>
+      <button data-timer="start">Start</button>
+      <button data-timer="pause">Pause</button>
+      <button data-timer="reset">Reset</button>
+      <button id="resetall" class="reset">New match</button>
+    </div>
+  </section>
+
+  <div id="teams" class="teams"></div>
+</main>
+
+<div id="big" hidden>
+  <button id="bigx">Exit</button>
+  <div class="half" data-t="0"><div class="bn"></div><div class="bs">0</div><button class="bm" data-t="0" data-f="score" data-d="-1" aria-label="Team A minus one">−1</button></div>
+  <div class="half" data-t="1"><div class="bn"></div><div class="bs">0</div><button class="bm" data-t="1" data-f="score" data-d="-1" aria-label="Team B minus one">−1</button></div>
+</div>
+<div id="msg" role="status"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const keyEl = $("#key");
+try { keyEl.value = localStorage.getItem("sbkey") || ""; } catch {}
+keyEl.onchange = () => { try { localStorage.setItem("sbkey", keyEl.value); } catch {} };
+
+$("#teams").innerHTML = [0, 1].map((i) => `<section class="zone team" id="team${i}">
+  <div class="floor"><h2 class="tn">Team ${"AB"[i]}</h2></div>
+  <div class="counter"><span class="name">Score</span>
+    <button class="minus" data-t="${i}" data-f="score" data-d="-1" aria-label="Score minus one">−1</button>
+    <b id="score${i}">0</b>
+    <button class="plus" data-t="${i}" data-f="score" data-d="1" aria-label="Score plus one">+1</button></div>
+  <div class="counter"><span class="name">Sets won</span>
+    <button class="minus" data-t="${i}" data-f="sets" data-d="-1" aria-label="Sets minus one">−1</button>
+    <b id="sets${i}">0</b>
+    <button class="plus" data-t="${i}" data-f="sets" data-d="1" aria-label="Sets plus one">+1</button></div>
+  <label>Name<input data-t="${i}" data-f="name" maxlength="60"></label>
+  <label>Subtitle<input data-t="${i}" data-f="subtitle" maxlength="60"></label>
+  <div class="two">
+    <label>Icon (image link or emoji)<input data-t="${i}" data-f="icon" maxlength="500" placeholder="https://… or 🏐"></label>
+    <label>Floor color<input type="color" data-t="${i}" data-f="color"></label>
+  </div>
+</section>`).join("");
+
+async function send(p) {
+  try {
+    const r = await fetch("/api/state", {
+      method: "POST",
+      headers: { "x-key": keyEl.value, "content-type": "application/json" },
+      body: JSON.stringify(p),
+    });
+    msg(r.ok ? "" : r.status === 401 ? "Admin key is wrong. Check it at the top." : "Server error " + r.status + ". Try again.");
+  } catch { msg("Can't reach the server. Check your connection."); }
+}
+let msgTimer;
+function msg(t) { $("#msg").textContent = t; clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => msg(""), 4000); }
+
+// Text/color fields send when you finish editing (Enter or click away).
+document.addEventListener("change", (e) => {
+  const d = e.target.dataset;
+  if (d.f && d.t !== undefined && !d.d) send({ teams: { [d.t]: { [d.f]: e.target.value } } });
+  else if (d.g) send({ [d.g]: e.target.value });
+});
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-d]");
+  if (b) { send({ teams: { [b.dataset.t]: { [b.dataset.f + "Add"]: +b.dataset.d } } }); return; }
+  const half = e.target.closest(".half");
+  if (half) {
+    navigator.vibrate?.(20);
+    half.classList.remove("hit"); void half.offsetWidth; half.classList.add("hit");
+    send({ teams: { [half.dataset.t]: { scoreAdd: 1 } } });
+    return;
+  }
+  const t = e.target.closest("[data-timer]");
+  if (t) send({ timer: t.dataset.timer });
+});
+
+$("#shadowbtn").onclick = () => send({ shadow: S?.shadow === false });
+
+$("#resetall").onclick = () => {
+  if (!confirm("Start a new match? This sets all scores and sets to 0 and resets the clock.")) return;
+  send({ teams: { 0: { score: 0, sets: 0 }, 1: { score: 0, sets: 0 } }, timer: "reset" });
+};
+
+// Big screen mode
+const attempt = (f) => { try { Promise.resolve(f()).catch(() => {}); } catch {} };
+$("#bigbtn").onclick = () => {
+  $("#big").hidden = false;
+  attempt(() => document.documentElement.requestFullscreen?.());
+  attempt(() => navigator.wakeLock?.request("screen")); // keep the phone awake while scoring
+};
+$("#bigx").onclick = (e) => {
+  e.stopPropagation();
+  $("#big").hidden = true;
+  if (document.fullscreenElement) attempt(() => document.exitFullscreen());
+};
+
+// Same rule as the overlay: only for text backed by the long shadow.
+function ink(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 200 ? "#10192e" : "#f4f2ea";
+}
+// Flat text with no shadow: pick whichever of navy or white has more contrast (WCAG).
+function flatInk(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  const L = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return (L + 0.05) / 0.060 > 0.937 / (L + 0.05) ? "#10192e" : "#f4f2ea"; // 0.060 and 0.937: navy and white luminance + 0.05
+}
+function shade(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgb(${[n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * 0.55))})`;
+}
+// Same long extruded shadow as the overlay, in em so it scales with the text and always reaches the edge.
+const LS = Array.from({ length: 600 }, (_, i) => `${((i + 1) * 0.005).toFixed(3)}em ${((i + 1) * 0.00242).toFixed(5)}em 0 var(--sh)`).join(",");
+// Don't overwrite a field while someone is typing in it.
+const setVal = (el, v) => { if (document.activeElement !== el) el.value = v; };
+
+let S = null, offset = 0;
+function render(s) {
+  S = s;
+  offset = s.now - Date.now();
+  setVal($("#title"), s.title);
+  setVal($("#titleColor"), s.titleColor);
+  $("#shadowbtn").setAttribute("aria-pressed", String(s.shadow !== false));
+  s.teams.forEach((t, i) => {
+    for (const f of ["name", "subtitle", "icon", "color"]) setVal($(`[data-t="${i}"][data-f="${f}"]`), t[f]);
+    $("#score" + i).textContent = t.score;
+    $("#sets" + i).textContent = t.sets;
+    for (const el of [$("#team" + i), $(`.half[data-t="${i}"]`)]) {
+      el.style.setProperty("--c", t.color);
+      el.style.setProperty("--ink", el.id || s.shadow === false ? flatInk(t.color) : ink(t.color));
+      el.style.setProperty("--flat", flatInk(t.color));
+      el.style.setProperty("--sh", shade(t.color));
+      el.style.setProperty("--ls", s.shadow === false ? "none" : LS);
+    }
+    $(`#team${i} .tn`).textContent = t.name || "Team " + "AB"[i];
+    const h = $(`.half[data-t="${i}"]`);
+    h.querySelector(".bn").textContent = t.name;
+    h.querySelector(".bs").textContent = t.score;
+  });
+  tick();
+}
+
+function tick() {
+  if (!S) return;
+  const t = S.timer;
+  const sec = Math.floor(Math.max(0, t.elapsed + (t.startedAt === null ? 0 : Date.now() + offset - t.startedAt)) / 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  $("#clock").textContent = `${p(Math.floor(sec / 3600))}:${p(Math.floor(sec / 60) % 60)}:${p(sec % 60)}`;
+}
+setInterval(tick, 250);
+
+function connect() {
+  const ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/ws");
+  ws.onopen = () => { $("#dot").classList.add("on"); $("#conn").textContent = "Live"; };
+  ws.onmessage = (e) => { if (e.data !== "pong") render(JSON.parse(e.data)); };
+  const ping = setInterval(() => ws.readyState === 1 && ws.send("ping"), 30000);
+  ws.onclose = () => { clearInterval(ping); $("#dot").classList.remove("on"); $("#conn").textContent = "Reconnecting"; setTimeout(connect, 1000); };
+}
+connect();
+</script>
+</body>
+</html>

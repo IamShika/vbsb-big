@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T06:19:52+00:00",
+  "title": "Design System: Scoreboard",
+  "extensions": {
+    "colorMeta": {
+      "apron-navy": {
+        "role": "primary",
+        "displayName": "Apron Navy",
+        "canonical": "#10192e",
+        "tonalRamp": [
+          "oklch(15.0% 0.039 265.4)",
+          "oklch(26.4% 0.041 265.4)",
+          "oklch(37.9% 0.034 265.4)",
+          "oklch(49.3% 0.027 265.4)",
+          "oklch(60.7% 0.020 265.4)",
+          "oklch(72.1% 0.013 265.4)",
+          "oklch(83.6% 0.007 265.4)",
+          "oklch(95.0% 0.007 265.4)"
+        ]
+      },
+      "line-white": {
+        "role": "primary",
+        "displayName": "Line White",
+        "canonical": "#f4f2ea",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 95.2)",
+          "oklch(26.4% 0.002 95.2)",
+          "oklch(37.9% 0.002 95.2)",
+          "oklch(49.3% 0.004 95.2)",
+          "oklch(60.7% 0.005 95.2)",
+          "oklch(72.1% 0.007 95.2)",
+          "oklch(83.6% 0.009 95.2)",
+          "oklch(95.0% 0.011 95.2)"
+        ]
+      },
+      "default-floor-a": {
+        "role": "tertiary",
+        "displayName": "Default Floor A (placeholder)",
+        "canonical": "#ff005c",
+        "tonalRamp": [
+          "oklch(15.0% 0.081 13.5)",
+          "oklch(26.4% 0.122 13.5)",
+          "oklch(37.9% 0.162 13.5)",
+          "oklch(49.3% 0.203 13.5)",
+          "oklch(60.7% 0.244 13.5)",
+          "oklch(72.1% 0.224 13.5)",
+          "oklch(83.6% 0.184 13.5)",
+          "oklch(95.0% 0.143 13.5)"
+        ]
+      },
+      "default-floor-b": {
+        "role": "tertiary",
+        "displayName": "Default Floor B (placeholder)",
+        "canonical": "#90e0d0",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 180.2)",
+          "oklch(26.4% 0.015 180.2)",
+          "oklch(37.9% 0.028 180.2)",
+          "oklch(49.3% 0.041 180.2)",
+          "oklch(60.7% 0.054 180.2)",
+          "oklch(72.1% 0.067 180.2)",
+          "oklch(83.6% 0.080 180.2)",
+          "oklch(95.0% 0.071 180.2)"
+        ]
+      },
+      "apron-raised": {
+        "role": "neutral",
+        "displayName": "Apron Raised",
+        "canonical": "#17233f",
+        "tonalRamp": [
+          "oklch(15.0% 0.047 265.3)",
+          "oklch(26.4% 0.055 265.3)",
+          "oklch(37.9% 0.046 265.3)",
+          "oklch(49.3% 0.037 265.3)",
+          "oklch(60.7% 0.029 265.3)",
+          "oklch(72.1% 0.020 265.3)",
+          "oklch(83.6% 0.011 265.3)",
+          "oklch(95.0% 0.008 265.3)"
+        ]
+      },
+      "field-rule": {
+        "role": "neutral",
+        "displayName": "Field Rule",
+        "canonical": "#3a4766",
+        "tonalRamp": [
+          "oklch(15.0% 0.036 266.5)",
+          "oklch(26.4% 0.045 266.5)",
+          "oklch(37.9% 0.054 266.5)",
+          "oklch(49.3% 0.048 266.5)",
+          "oklch(60.7% 0.039 266.5)",
+          "oklch(72.1% 0.030 266.5)",
+          "oklch(83.6% 0.022 266.5)",
+          "oklch(95.0% 0.013 266.5)"
+        ]
+      },
+      "chalk-blue": {
+        "role": "neutral",
+        "displayName": "Chalk Blue",
+        "canonical": "#bfcae3",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 266.7)",
+          "oklch(26.4% 0.007 266.7)",
+          "oklch(37.9% 0.013 266.7)",
+          "oklch(49.3% 0.019 266.7)",
+          "oklch(60.7% 0.025 266.7)",
+          "oklch(72.1% 0.031 266.7)",
+          "oklch(83.6% 0.037 266.7)",
+          "oklch(95.0% 0.031 266.7)"
+        ]
+      },
+      "faded-chalk": {
+        "role": "neutral",
+        "displayName": "Faded Chalk",
+        "canonical": "#93a3c7",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 266.2)",
+          "oklch(26.4% 0.021 266.2)",
+          "oklch(37.9% 0.029 266.2)",
+          "oklch(49.3% 0.038 266.2)",
+          "oklch(60.7% 0.047 266.2)",
+          "oklch(72.1% 0.055 266.2)",
+          "oklch(83.6% 0.046 266.2)",
+          "oklch(95.0% 0.037 266.2)"
+        ]
+      },
+      "fault-red": {
+        "role": "neutral",
+        "displayName": "Fault Red",
+        "canonical": "#ff5a5f",
+        "tonalRamp": [
+          "oklch(15.0% 0.049 22.4)",
+          "oklch(26.4% 0.081 22.4)",
+          "oklch(37.9% 0.113 22.4)",
+          "oklch(49.3% 0.145 22.4)",
+          "oklch(60.7% 0.177 22.4)",
+          "oklch(72.1% 0.191 22.4)",
+          "oklch(83.6% 0.159 22.4)",
+          "oklch(95.0% 0.127 22.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "score": {
+        "displayName": "Score",
+        "purpose": "Team points, bottom right of the floor card; the largest thing on the board."
+      },
+      "team-name": {
+        "displayName": "Team Name",
+        "purpose": "Team name top left of the floor card, icon after it."
+      },
+      "title-plate": {
+        "displayName": "Title Plate",
+        "purpose": "Match title on the apron plate."
+      },
+      "set-label": {
+        "displayName": "Set Label",
+        "purpose": "The lowercase word \"set\" beside the flip card."
+      },
+      "set-numeral": {
+        "displayName": "Set Numeral",
+        "purpose": "Sets won, on the flip card."
+      },
+      "boundary-bar": {
+        "displayName": "Boundary Bar",
+        "purpose": "Clock and combined total on the white boundary bar; fixed-width digit slots."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Line under the team name, max 340px."
+      },
+      "panel-numeral": {
+        "displayName": "Panel Numeral",
+        "purpose": "Control-panel score, sets and clock, tabular."
+      },
+      "panel-headline": {
+        "displayName": "Panel Headline",
+        "purpose": "Control-panel page heading."
+      },
+      "panel-title": {
+        "displayName": "Panel Title",
+        "purpose": "Control-panel zone headings and floor-strip team names."
+      },
+      "panel-button": {
+        "displayName": "Panel Button",
+        "purpose": "Every control-panel button label."
+      },
+      "panel-input": {
+        "displayName": "Panel Input",
+        "purpose": "Text the scorekeeper types."
+      },
+      "panel-body": {
+        "displayName": "Panel Body",
+        "purpose": "Control-panel body text."
+      },
+      "panel-label": {
+        "displayName": "Panel Label",
+        "purpose": "Field labels and status, in Chalk Blue."
+      }
+    },
+    "shadows": [
+      {
+        "name": "long-extrusion-overlay",
+        "value": "320 stacked copies: (n*1.8px) (n*0.87px) 0 var(--sh), n=1..320",
+        "purpose": "The one light: about 26 degrees down-right, hard edge, color = floor x 0.55. text-shadow on lettering, box-shadow on the attack line and flip card."
+      },
+      {
+        "name": "long-extrusion-em",
+        "value": "600 stacked copies: (n*0.005em) (n*0.00242em) 0 var(--sh), n=1..600",
+        "purpose": "Same angle in em, for Big screen type that scales with the viewport."
+      },
+      {
+        "name": "line-over-shadow",
+        "value": "background: rgb(134,133,129); mix-blend-mode: lighten",
+        "purpose": "Court lines redrawn above lettering: white on open floor, darkened inside a shadow."
+      },
+      {
+        "name": "overhead-light",
+        "value": "radial-gradient(120% 90% at 18% 0%, rgba(255,255,255,.16), transparent 60%)",
+        "purpose": "The only gradient: soft overhead light on every floor (Big screen centers it at 30% 0%)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "roll",
+        "value": "translateY(100%) to none, old text none to translateY(-100%); 450ms cubic-bezier(.2,.8,.2,1)",
+        "purpose": "Click-counter roll on every overlay text change. No animation on first draw."
+      },
+      {
+        "name": "ball-mark",
+        "value": "ring scale(.3) to scale(3.2), border 26px to 3px, opacity 1 to 0; 1100ms cubic-bezier(.2,.7,.3,1)",
+        "purpose": "Impact ring centered on a score that just rose."
+      },
+      {
+        "name": "floor-lift",
+        "value": "Line White wash opacity .38 to 0; 900ms ease-out",
+        "purpose": "The floor briefly lifts in light with the ball mark."
+      },
+      {
+        "name": "floor-repaint",
+        "value": "background-color .6s",
+        "purpose": "Card and plate cross-fade when the operator changes a color."
+      },
+      {
+        "name": "tap-flash",
+        "value": "filter brightness(1.35) to none; 500ms cubic-bezier(.16,1,.3,1); vibrate 20ms",
+        "purpose": "Big screen half confirms a +1 tap. Removed under prefers-reduced-motion."
+      },
+      {
+        "name": "press",
+        "value": "translateY(2px)",
+        "purpose": "Button :active."
+      },
+      {
+        "name": "marquee",
+        "value": "translateX to -overflow and back; (4s + overflow/40) ease-in-out infinite",
+        "purpose": "Overflowing names, subtitles and title scroll instead of shrinking."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "overlay",
+        "value": "fixed 1920x1080"
+      },
+      {
+        "name": "team-pair",
+        "value": "auto-fit minmax(290px, 1fr)"
+      },
+      {
+        "name": "panel-max",
+        "value": "920px"
+      },
+      {
+        "name": "big-portrait",
+        "value": "(orientation: portrait)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Floor Card",
+      "kind": "card",
+      "refersTo": "floor-card",
+      "description": "Signature: a team's painted floor with court lines, extruded lettering, flip card and score. Shown at half scale.",
+      "html": "<div class=\"ds-floor\"><div class=\"ds-floor-line\"></div><div class=\"ds-floor-seam\"></div><div class=\"ds-floor-name\">TIGERS</div><div class=\"ds-floor-sub\">Bangkok</div><div class=\"ds-floor-set\"><span class=\"ds-floor-setlbl\">set</span><span class=\"ds-flip\">1</span></div><div class=\"ds-floor-score\">18</div></div>",
+      "css": ".ds-floor { --c: #ff005c; --sh: rgb(140,0,51); --ls: 0.9px 0.43px 0 var(--sh),1.8px 0.87px 0 var(--sh),2.7px 1.30px 0 var(--sh),3.6px 1.74px 0 var(--sh),4.5px 2.17px 0 var(--sh),5.4px 2.61px 0 var(--sh),6.3px 3.04px 0 var(--sh),7.2px 3.48px 0 var(--sh),8.1px 3.92px 0 var(--sh),9.0px 4.35px 0 var(--sh),9.9px 4.79px 0 var(--sh),10.8px 5.22px 0 var(--sh),11.7px 5.66px 0 var(--sh),12.6px 6.09px 0 var(--sh),13.5px 6.53px 0 var(--sh),14.4px 6.96px 0 var(--sh),15.3px 7.39px 0 var(--sh),16.2px 7.83px 0 var(--sh),17.1px 8.27px 0 var(--sh),18.0px 8.70px 0 var(--sh),18.9px 9.13px 0 var(--sh),19.8px 9.57px 0 var(--sh),20.7px 10.01px 0 var(--sh),21.6px 10.44px 0 var(--sh),22.5px 10.88px 0 var(--sh),23.4px 11.31px 0 var(--sh),24.3px 11.74px 0 var(--sh),25.2px 12.18px 0 var(--sh),26.1px 12.62px 0 var(--sh),27.0px 13.05px 0 var(--sh),27.9px 13.48px 0 var(--sh),28.8px 13.92px 0 var(--sh),29.7px 14.36px 0 var(--sh),30.6px 14.79px 0 var(--sh),31.5px 15.22px 0 var(--sh),32.4px 15.66px 0 var(--sh),33.3px 16.09px 0 var(--sh),34.2px 16.53px 0 var(--sh),35.1px 16.96px 0 var(--sh),36.0px 17.40px 0 var(--sh),36.9px 17.84px 0 var(--sh),37.8px 18.27px 0 var(--sh),38.7px 18.70px 0 var(--sh),39.6px 19.14px 0 var(--sh),40.5px 19.57px 0 var(--sh),41.4px 20.01px 0 var(--sh),42.3px 20.45px 0 var(--sh),43.2px 20.88px 0 var(--sh),44.1px 21.32px 0 var(--sh),45.0px 21.75px 0 var(--sh),45.9px 22.18px 0 var(--sh),46.8px 22.62px 0 var(--sh),47.7px 23.05px 0 var(--sh),48.6px 23.49px 0 var(--sh),49.5px 23.93px 0 var(--sh),50.4px 24.36px 0 var(--sh),51.3px 24.79px 0 var(--sh),52.2px 25.23px 0 var(--sh),53.1px 25.66px 0 var(--sh),54.0px 26.10px 0 var(--sh),54.9px 26.54px 0 var(--sh),55.8px 26.97px 0 var(--sh),56.7px 27.41px 0 var(--sh),57.6px 27.84px 0 var(--sh),58.5px 28.27px 0 var(--sh),59.4px 28.71px 0 var(--sh),60.3px 29.14px 0 var(--sh),61.2px 29.58px 0 var(--sh),62.1px 30.02px 0 var(--sh),63.0px 30.45px 0 var(--sh),63.9px 30.89px 0 var(--sh),64.8px 31.32px 0 var(--sh),65.7px 31.75px 0 var(--sh),66.6px 32.19px 0 var(--sh),67.5px 32.62px 0 var(--sh),68.4px 33.06px 0 var(--sh),69.3px 33.49px 0 var(--sh),70.2px 33.93px 0 var(--sh),71.1px 34.37px 0 var(--sh),72.0px 34.80px 0 var(--sh),72.9px 35.23px 0 var(--sh),73.8px 35.67px 0 var(--sh),74.7px 36.10px 0 var(--sh),75.6px 36.54px 0 var(--sh),76.5px 36.98px 0 var(--sh),77.4px 37.41px 0 var(--sh),78.3px 37.84px 0 var(--sh),79.2px 38.28px 0 var(--sh),80.1px 38.71px 0 var(--sh),81.0px 39.15px 0 var(--sh),81.9px 39.59px 0 var(--sh),82.8px 40.02px 0 var(--sh),83.7px 40.45px 0 var(--sh),84.6px 40.89px 0 var(--sh),85.5px 41.33px 0 var(--sh),86.4px 41.76px 0 var(--sh),87.3px 42.20px 0 var(--sh),88.2px 42.63px 0 var(--sh),89.1px 43.06px 0 var(--sh),90.0px 43.50px 0 var(--sh),90.9px 43.94px 0 var(--sh),91.8px 44.37px 0 var(--sh),92.7px 44.80px 0 var(--sh),93.6px 45.24px 0 var(--sh),94.5px 45.67px 0 var(--sh),95.4px 46.11px 0 var(--sh),96.3px 46.55px 0 var(--sh),97.2px 46.98px 0 var(--sh),98.1px 47.41px 0 var(--sh),99.0px 47.85px 0 var(--sh),99.9px 48.28px 0 var(--sh),100.8px 48.72px 0 var(--sh),101.7px 49.16px 0 var(--sh),102.6px 49.59px 0 var(--sh),103.5px 50.02px 0 var(--sh),104.4px 50.46px 0 var(--sh),105.3px 50.90px 0 var(--sh),106.2px 51.33px 0 var(--sh),107.1px 51.77px 0 var(--sh),108.0px 52.20px 0 var(--sh),108.9px 52.63px 0 var(--sh),109.8px 53.07px 0 var(--sh),110.7px 53.51px 0 var(--sh),111.6px 53.94px 0 var(--sh),112.5px 54.38px 0 var(--sh),113.4px 54.81px 0 var(--sh),114.3px 55.24px 0 var(--sh),115.2px 55.68px 0 var(--sh),116.1px 56.12px 0 var(--sh),117.0px 56.55px 0 var(--sh),117.9px 56.98px 0 var(--sh),118.8px 57.42px 0 var(--sh),119.7px 57.85px 0 var(--sh),120.6px 58.29px 0 var(--sh),121.5px 58.73px 0 var(--sh),122.4px 59.16px 0 var(--sh),123.3px 59.59px 0 var(--sh),124.2px 60.03px 0 var(--sh),125.1px 60.46px 0 var(--sh),126.0px 60.90px 0 var(--sh),126.9px 61.34px 0 var(--sh),127.8px 61.77px 0 var(--sh),128.7px 62.20px 0 var(--sh),129.6px 62.64px 0 var(--sh),130.5px 63.08px 0 var(--sh),131.4px 63.51px 0 var(--sh),132.3px 63.95px 0 var(--sh),133.2px 64.38px 0 var(--sh),134.1px 64.81px 0 var(--sh),135.0px 65.25px 0 var(--sh),135.9px 65.69px 0 var(--sh),136.8px 66.12px 0 var(--sh),137.7px 66.55px 0 var(--sh),138.6px 66.99px 0 var(--sh),139.5px 67.42px 0 var(--sh),140.4px 67.86px 0 var(--sh),141.3px 68.30px 0 var(--sh),142.2px 68.73px 0 var(--sh),143.1px 69.17px 0 var(--sh),144.0px 69.60px 0 var(--sh); position: relative; width: 314px; height: 169px; overflow: hidden; isolation: isolate; background: var(--c); color: #f4f2ea; font-family: \"Prompt\", system-ui, sans-serif; font-weight: 900; border-radius: 0; } .ds-floor::before { content: \"\"; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 18% 0%, rgba(255,255,255,.16), transparent 60%); } .ds-floor-line { position: absolute; left: 0; right: 0; top: 153px; height: 4px; background: #f4f2ea; box-shadow: var(--ls); } .ds-floor-seam { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #f4f2ea; } .ds-floor-name, .ds-floor-sub, .ds-floor-setlbl, .ds-floor-score { position: absolute; text-shadow: var(--ls); white-space: nowrap; } .ds-floor-name { left: 8px; top: 0; font-size: 46px; letter-spacing: -2px; line-height: 1.1; } .ds-floor-sub { left: 8px; top: 37px; font-size: 21px; line-height: 1.25; } .ds-floor-set { position: absolute; right: 8px; top: 46px; display: flex; align-items: center; gap: 11px; } .ds-floor-setlbl { position: static; font-size: 41px; line-height: 1; letter-spacing: -1px; } .ds-flip { width: 41px; height: 40px; display: grid; place-items: center; background: #f4f2ea; color: #10192e; font-size: 26px; box-shadow: var(--ls); } .ds-floor-score { right: 9px; top: 87px; font-size: 63px; letter-spacing: -1.5px; line-height: 1.25; }"
+    },
+    {
+      "name": "Boundary Bar",
+      "kind": "custom",
+      "refersTo": "boundary-bar",
+      "description": "White strip holding the match clock and the combined total, half scale.",
+      "html": "<div class=\"ds-bar\"><span>00:04:53</span><span class=\"ds-bar-rule\"></span><span>40</span></div>",
+      "css": ".ds-bar { width: 302px; height: 38px; padding: 0 9px; box-sizing: border-box; display: flex; align-items: center; background: #f4f2ea; color: #10192e; font: 900 23px/38px \"Prompt\", system-ui, sans-serif; border-radius: 0; } .ds-bar-rule { width: 4px; height: 19px; margin: 0 10px; background: #10192e; }"
+    },
+    {
+      "name": "Title Plate",
+      "kind": "custom",
+      "refersTo": "title-plate",
+      "description": "Match title painted on an apron plate, half scale.",
+      "html": "<div class=\"ds-plate\">VOLLEY CUP</div>",
+      "css": ".ds-plate { display: inline-block; padding: 0 10px 0 8px; background: #10192e; color: #f4f2ea; font: 900 46px/52px \"Prompt\", system-ui, sans-serif; letter-spacing: -1px; border-radius: 0; }"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Default control-panel button: painted-line stroke on the apron.",
+      "html": "<button class=\"ds-btn-line\">Start</button>",
+      "css": ".ds-btn-line { font: 900 18px/1 \"Prompt\", system-ui, sans-serif; color: #f4f2ea; background: transparent; border: 3px solid #f4f2ea; border-radius: 0; min-height: 52px; padding: 0 18px; cursor: pointer; } .ds-btn-line:hover { background: rgba(244,242,234,.1); } .ds-btn-line:active { transform: translateY(2px); } .ds-btn-line:focus-visible { outline: 3px solid #f4f2ea; outline-offset: 3px; }"
+    },
+    {
+      "name": "Solid Button",
+      "kind": "button",
+      "refersTo": "button-solid",
+      "description": "Primary action: Line White field with navy label, full width.",
+      "html": "<button class=\"ds-btn-solid\">Open big screen</button>",
+      "css": ".ds-btn-solid { width: 100%; min-height: 64px; font: 900 22px/1 \"Prompt\", system-ui, sans-serif; color: #10192e; background: #f4f2ea; border: 3px solid #f4f2ea; border-radius: 0; padding: 0 18px; cursor: pointer; } .ds-btn-solid:active { transform: translateY(2px); } .ds-btn-solid:focus-visible { outline: 3px solid #f4f2ea; outline-offset: 3px; }"
+    },
+    {
+      "name": "Floor Button (+1)",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Score action filled with the team floor; ink by WCAG contrast pick.",
+      "html": "<button class=\"ds-btn-floor\">+1</button>",
+      "css": ".ds-btn-floor { --c: #90e0d0; min-height: 64px; min-width: 96px; font: 900 24px/1 \"Prompt\", system-ui, sans-serif; color: #10192e; background: var(--c); border: 3px solid var(--c); border-radius: 0; cursor: pointer; } .ds-btn-floor:active { transform: translateY(2px); } .ds-btn-floor:focus-visible { outline: 3px solid #f4f2ea; outline-offset: 3px; }"
+    },
+    {
+      "name": "Fault Button",
+      "kind": "button",
+      "refersTo": "button-fault",
+      "description": "Destructive action (New match) in Fault Red line.",
+      "html": "<button class=\"ds-btn-fault\">New match</button>",
+      "css": ".ds-btn-fault { width: 100%; min-height: 52px; font: 900 18px/1 \"Prompt\", system-ui, sans-serif; color: #ff5a5f; background: transparent; border: 3px solid #ff5a5f; border-radius: 0; cursor: pointer; } .ds-btn-fault:hover { background: rgba(244,242,234,.1); } .ds-btn-fault:active { transform: translateY(2px); } .ds-btn-fault:focus-visible { outline: 3px solid #f4f2ea; outline-offset: 3px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Raised apron fill with a painted underline that turns white on focus.",
+      "html": "<label class=\"ds-field\">Title<input class=\"ds-input\" value=\"VOLLEY CUP\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font: 500 14px/1.4 \"Prompt\", system-ui, sans-serif; color: #bfcae3; } .ds-input { font: 500 18px/1.2 \"Prompt\", system-ui, sans-serif; color: #f4f2ea; background: #17233f; border: 0; border-bottom: 3px solid #3a4766; border-radius: 0; padding: 12px 12px 10px; caret-color: #f4f2ea; } .ds-input:focus { outline: 0; border-bottom-color: #f4f2ea; } .ds-input::placeholder { color: #93a3c7; }"
+    },
+    {
+      "name": "Floor Strip",
+      "kind": "custom",
+      "refersTo": "floor-card",
+      "description": "Flat band of team paint opening each team zone on the control panel, under a 4px painted line.",
+      "html": "<section class=\"ds-zone\"><div class=\"ds-strip\">TIGERS</div></section>",
+      "css": ".ds-zone { padding-top: 20px; border-top: 4px solid #f4f2ea; background: #10192e; } .ds-strip { --c: #ff005c; background: var(--c); color: #10192e; padding: 14px 16px; font: 900 26px/1.05 \"Prompt\", system-ui, sans-serif; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Painted Court",
+    "overview": "The board is a piece of painted volleyball court. Each team card is that team's floor: a matte field of whatever color the operator picks, crossed by white court lines, lit from above by one soft overhead light. Everything that stands on the floor (lettering, the attack line, the scorer's flip card) casts the same long extruded shadow down and to the right, so the whole board reads as one lit surface rather than a stack of broadcast bars. Around the court sits the apron, a deep navy free zone that holds the title plate and the entire control panel.\n\nThe overlay is dense, heavy and built to be read at a glance over moving, uncontrolled venue footage: huge Prompt Black numerals, solid fields, no thin detail. The control panel is the same court seen by the scorekeeper at night courtside: navy apron, white painted lines separating zones instead of boxes, flat floor strips in the team colors, thumb-sized square buttons. Big screen mode is the court from above, two halves split by a white center line.\n\nThe system explicitly refuses the broadcast default of navy bars, slants and neon accent. There are no rounded rectangles, no glass, no gradients beyond the overhead light, and no second typeface.",
+    "keyCharacteristics": [
+      "Operator-chosen floor color on every team surface; the system owns only the apron, the lines and the two inks.",
+      "One long extruded shadow (about 26 degrees down-right) shared by type, lines and the flip card.",
+      "Prompt Black everywhere a viewer or a thumb has to find something.",
+      "Square ends: zero radius on every rectangle.",
+      "Every text change rolls up like a click counter; a point lands as a ball mark on the floor."
+    ],
+    "rules": [
+      {
+        "name": "The Operator's Floor Rule",
+        "body": "The system never fixes a team color. Every surface that carries team paint must stay legible on any hex the operator picks, so ink is computed, never chosen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Ink Rule",
+        "body": "Text on a floor is either Apron Navy or Line White, nothing else. Text backed by the long shadow flips to navy only when perceived brightness `(299R + 587G + 114B) / 1000` exceeds 200; flat text with no shadow (control-panel floor strips, +1 buttons, the Big screen -1) takes whichever of the two has the higher WCAG contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Overhead Light Rule",
+        "body": "The only gradient in the system is the floor's soft overhead light: `radial-gradient(120% 90% at 18% 0%, rgba(255,255,255,.16), transparent 60%)` laid over the floor (Big screen moves the center to 30% 0%). Nothing else is gradated.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Prompt is the only typeface. Black 900 for anything read at a distance or tapped; Medium 500 only for form text, labels and body copy on the control panel.",
+        "section": "typography"
+      },
+      {
+        "name": "The Slot Rule",
+        "body": "Text that would overflow its slot never shrinks or wraps: it scrolls left to reveal the rest and returns (marquee, `4s + overflow/40` per cycle, ease-in-out).",
+        "section": "typography"
+      },
+      {
+        "name": "The Lines Not Boxes Rule",
+        "body": "Panels are zones of the court, separated by painted lines (4px Line White) rather than cards, borders or shadows.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Light Rule",
+        "body": "One angle (about 26 degrees), one shadow color (floor at 55%), one hard edge. If an element stands on the floor, it casts this shadow; if it does not, it casts none.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square End Rule",
+        "body": "No rounded corners on any rectangle. The circular ball mark is the only round form.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Click Counter Rule",
+        "body": "Changes roll up; they never fade, scale or cross-dissolve. Motion confirms a change and is finished inside half a second.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do let the operator's floor color fill every team surface, and compute the ink from it with the Two-Ink Rule.",
+      "Do cast the one long extrusion (about 26 degrees, floor at 55%) from anything that stands on the floor: lettering, the attack line, the flip card.",
+      "Do use Prompt Black 900 for every number, name, heading and button.",
+      "Do separate control-panel zones with a 4px Line White rule, not boxes.",
+      "Do keep touch targets at least 52px tall, and 64px for score actions.",
+      "Do roll every text change upward in 450ms."
+    ],
+    "donts": [
+      "Don't round any rectangle; the circular ball mark is the only curve.",
+      "Don't add gradients other than the floor's overhead light.",
+      "Don't add blurred, ambient or elevation shadows.",
+      "Don't introduce a second typeface or a system display face.",
+      "Don't use broadcast-default navy bars, slanted panels or neon accents.",
+      "Don't fix a team color in the design; team paint is always the operator's.",
+      "Don't put text on a floor in any ink other than Apron Navy or Line White."
+    ]
+  }
+}
